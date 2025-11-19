@@ -3,23 +3,97 @@
 <head>
   <meta charset="UTF-8">
   <title>ExilonAI Demo</title>
+  <!-- Load the Vapi SDK -->
   <script src="https://cdn.vapi.ai/sdk/webcall.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      padding: 40px;
+      background: #f9f9f9;
+    }
+    h1 {
+      margin-bottom: 20px;
+    }
+    button {
+      margin: 10px;
+      padding: 12px 24px;
+      font-size: 16px;
+      border: none;
+      border-radius: 6px;
+      background-color: #0078d7;
+      color: white;
+      cursor: pointer;
+    }
+    button:disabled {
+      background-color: #ccc;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+  <h1>Try ExilonAI Receptionists</h1>
+  <p>Choose an assistant to start a live demo call:</p>
+
+  <!-- Demo buttons (disabled until SDK ready) -->
+  <button id="btnDental" disabled>Call Dental</button>
+  <button id="btnHVAC" disabled>Call HVAC</button>
+  <button id="btnMedSpa" disabled>Call MedSpa</button>
+
   <script>
-    window.vapi = new VapiWebCall("ea45f4c9-555f-4aba-a048-2a967d0e4c1f");
-    function startCall(assistantId) {
+    // Replace with your actual Vapi public key from the dashboard
+    const PUBLIC_KEY = "YOUR_PUBLIC_KEY_HERE";
+
+    // Initialize Vapi once DOM is ready
+    window.addEventListener("DOMContentLoaded", () => {
       try {
-        vapi.start({ assistantId });
+        window.vapi = new VapiWebCall(PUBLIC_KEY);
+
+        // Listen for SDK readiness
+        window.vapi.on("ready", () => {
+          console.log("✅ Vapi SDK is ready");
+          // Enable buttons
+          document.getElementById("btnDental").disabled = false;
+          document.getElementById("btnHVAC").disabled = false;
+          document.getElementById("btnMedSpa").disabled = false;
+        });
+
+        // Listen for SDK errors
+        window.vapi.on("error", (err) => {
+          console.error("❌ Vapi SDK error:", err);
+          alert("SDK error: " + err.message);
+        });
+
+        // Attach click handlers
+        document.getElementById("btnDental").onclick = () =>
+          startCall("cf320c71-2770-4573-811a-c35aa5567fd7");
+
+        document.getElementById("btnHVAC").onclick = () =>
+          startCall("9be1c0c5-d339-4d5e-b8f6-928b268212c3");
+
+        document.getElementById("btnMedSpa").onclick = () =>
+          startCall("9e023766-0cb8-43cc-a752-66d44834476c");
+
       } catch (err) {
-        console.error("Call failed:", err);
-        alert("Sorry, something went wrong starting the call.");
+        console.error("Initialization failed:", err);
+        alert("Failed to initialize demo. Please check your public key.");
       }
+    });
+
+    // Start a call with logging
+    function startCall(assistantId) {
+      if (!window.vapi) {
+        alert("SDK not initialized yet. Please refresh and try again.");
+        return;
+      }
+      console.log("▶️ Starting call with assistant:", assistantId);
+      window.vapi.start({ assistantId })
+        .then(() => console.log("✅ Call started successfully"))
+        .catch(err => {
+          console.error("❌ Call failed:", err);
+          alert("Call failed: " + err.message);
+        });
     }
   </script>
-</head>
-<body style="font-family:sans-serif; text-align:center; padding:40px;">
-  <h1>Try ExilonAI Receptionists</h1>
-  <button onclick="startCall('cf320c71-2770-4573-811a-c35aa5567fd7')">Call Dental</button>
-  <button onclick="startCall('9be1c0c5-d339-4d5e-b8f6-928b268212c3')">Call HVAC</button>
-  <button onclick="startCall('9e023766-0cb8-43cc-a752-66d44834476c')">Call MedSpa</button>
 </body>
 </html>
