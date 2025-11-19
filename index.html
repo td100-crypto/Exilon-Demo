@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>ExilonAI Demo</title>
+  <script src="https://cdn.vapi.ai/sdk/webcall.js"></script>
+  <script>
+    window.vapi = new VapiWebCall("ea45f4c9-555f-4aba-a048-2a967d0e4c1f");
+    function startCall(assistantId) {
+      try {
+        vapi.start({ assistantId });
+      } catch (err) {
+        console.error("Call failed:", err);
+        alert("Sorry, something went wrong starting the call.");
+      }
+    }
+  </script>
+</head>
+<body style="font-family:sans-serif; text-align:center; padding:40px;">
+  <h1>Try ExilonAI Receptionists</h1>
+  <button onclick="startCall('cf320c71-2770-4573-811a-c35aa5567fd7')">Call Dental</button>
+  <button onclick="startCall('9be1c0c5-d339-4d5e-b8f6-928b268212c3')">Call HVAC</button>
+  <button onclick="startCall('9e023766-0cb8-43cc-a752-66d44834476c')">Call MedSpa</button>
+</body>
+</html>
